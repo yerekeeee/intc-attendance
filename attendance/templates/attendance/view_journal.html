@@ -1,0 +1,56 @@
+{% extends 'attendance/base.html' %}
+{% load attendance_extras %} {# Загружаем наш кастомный фильтр #}
+
+{% block title %}Журнал группы {{ group.name }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-lg">
+    <div class="card-header bg-primary-custom text-white">
+        <h2><i class="bi bi-journal-text"></i> Журнал посещаемости: {{ group.name }}</h2>
+        <p class="mb-0">Месяц: <strong>{{ current_month|date:"F Y" }}</strong></p>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered text-center journal-table">
+                <thead class="table-dark-custom">
+                    <tr>
+                        <th class="student-name-col">Студент</th>
+                        {% for day in days %}
+                            <th>{{ day }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td class="text-start fw-bold">{{ student.user.get_full_name }}</td>
+                        {% for day in days %}
+                            {% with status=journal_data|get_item:student.id|get_item:day %}
+                                <td class="status-cell status-{{ status|lower }}">
+                                    {{ status|default:"&nbsp;" }}
+                                </td>
+                            {% endwith %}
+                        {% endfor %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{{ days|length|add:1 }}" class="text-center text-muted p-5">
+                            В этой группе нет студентов.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="mt-4 p-3 bg-light rounded">
+            <h5><i class="bi bi-tags-fill"></i> Легенда:</h5>
+            <span class="badge status-badge status-п me-2">П - Присутствует</span>
+            <span class="badge status-badge status-н me-2">Н - Отсутствует</span>
+            <span class="badge status-badge status-б me-2">Б - Болеет</span>
+            <span class="badge status-badge status-у me-2">У - Уважительная</span>
+            <span class="badge status-badge status-о">О - Опоздал</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

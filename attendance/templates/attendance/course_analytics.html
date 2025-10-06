@@ -1,0 +1,108 @@
+{% extends 'attendance/base.html' %}
+{% load static %}
+{% load attendance_extras %}
+
+{% block title %}Аналитика по курсам{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2"><i class="bi bi-trophy-fill"></i> Аналитика по курсам</h1>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary-custom"><i class="bi bi-arrow-left"></i> Назад к панели</a>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card card-kpi bg-success-custom text-white shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-value">{{ best_course.name|default:"-" }}</div>
+                <div class="kpi-label">Лучший курс по посещаемости</div>
+                <div class="kpi-icon-bg"><i class="bi bi-graph-up-arrow"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card card-kpi bg-warning-custom text-white shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-value">{{ worst_course.name|default:"-" }}</div>
+                <div class="kpi-label">Худший курс по посещаемости</div>
+                <div class="kpi-icon-bg"><i class="bi bi-graph-down-arrow"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-lg mb-4">
+    <div class="card-header bg-dark-custom text-white">
+        <i class="bi bi-bar-chart-line-fill"></i> Сравнение посещаемости курсов
+    </div>
+    <div class="card-body">
+        <canvas id="courseComparisonChart" style="min-height: 300px;"></canvas>
+    </div>
+</div>
+
+<div class="card shadow-lg">
+    <div class="card-header bg-dark-custom text-white">
+        <i class="bi bi-table"></i> Детальная статистика
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-dark-custom">
+                    <tr>
+                        <th>Курс</th>
+                        <th class="text-center">Студентов</th>
+                        <th class="text-center">Присутствий</th>
+                        <th class="text-center">Пропусков</th>
+                        <th class="text-center">Болезней</th>
+                        <th style="min-width: 200px;">Общая посещаемость</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in course_analytics_data %}
+                    <tr>
+                        <td><h5 class="mb-0">{{ course.name }}</h5></td>
+                        <td class="text-center">{{ course.student_count }}</td>
+                        <td class="text-center text-success fw-bold">{{ course.present_records }}</td>
+                        <td class="text-center text-danger fw-bold">{{ course.absent_records }}</td>
+                        <td class="text-center text-warning fw-bold">{{ course.sick_records }}</td>
+                        <td>
+                            <div class="progress" style="height: 25px;" role="progressbar">
+                                <div class="progress-bar bg-info" style="width: {{ course.attendance_percentage|to_css_width }}%;">
+                                    <span class="fw-bold fs-6">{{ course.attendance_percentage|floatformat:1 }}%</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_data|json_script:"chart-data" }}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    new Chart(document.getElementById('courseComparisonChart'), {
+        type: 'bar',
+        data: {
+            labels: JSON.parse(document.getElementById('chart-labels').textContent),
+            datasets: [{
+                label: '% Посещаемости',
+                data: JSON.parse(document.getElementById('chart-data').textContent),
+                backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                borderColor: 'rgba(52, 152, 219, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 100 } },
+            plugins: { legend: { display: false } }
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'attendance/base.html' %}
+{% load static %} {# Добавил static для корректной работы с CSS #}
+{% load attendance_extras %} {# Загружаем наш кастомный фильтр #}
+
+{% block title %}Журнал группы {{ group.name }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-lg">
+    <div class="card-header bg-dark-custom text-white"> {# Changed to dark-custom for consistency #}
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="mb-0"><i class="bi bi-journal-text"></i> Журнал посещаемости</h2>
+                <p class="mb-0 text-white-50">Группа: {{ group.name }}</p>
+            </div>
+            <div class="d-flex align-items-center">
+                <a href="?year={{ prev_month.year }}&month={{ prev_month.month }}" class="btn btn-outline-light">&laquo; {{ prev_month|date:"F" }}</a>
+                <h4 class="mb-0 mx-3">{{ selected_date|date:"F Y" }}</h4>
+                {% if not is_current_month %}
+                <a href="?year={{ next_month.year }}&month={{ next_month.month }}" class="btn btn-outline-light">{{ next_month|date:"F" }} &raquo;</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered text-center journal-table">
+                <thead class="table-light"> {# Изменено на table-light для лучшего контраста #}
+                    <tr>
+                        <th class="student-name-col">Студент</th>
+                        {% for day in days %}
+                            <th>{{ day }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td class="text-start fw-bold student-name-col">{{ student.get_full_name }}</td> {# Убедитесь, что здесь student.get_full_name, а не student.user.get_full_name #}
+                        {% for day in days %}
+                            {% with status_char=journal_data|get_item:student.id|get_item:day %}
+                                <td class="status-cell status-{{ status_char|lower }}">
+                                    {{ status_char|default:"&nbsp;" }}
+                                </td>
+                            {% endwith %}
+                        {% endfor %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{{ days|length|add:1 }}" class="text-center text-muted p-5">
+                            В этой группе нет студентов.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-4 p-3 bg-light rounded">
+            <h5><i class="bi bi-tags-fill"></i> Легенда:</h5>
+            <span class="badge status-badge status-п me-2">П - Присутствует</span>
+            <span class="badge status-badge status-н me-2">Н - Отсутствует</span> {# Изменено на 'Н' #}
+            <span class="badge status-badge status-б me-2">Б - Болеет</span>
+            <span class="badge status-badge status-у me-2">У - Уважительная</span>
+            <span class="badge status-badge status-о">О - Опоздал</span> {# Теперь 'О' только для опоздавших #}
+        </div>
+        <div class="mt-4 d-flex justify-content-end">
+            <a href="{% url 'select_group' group.course.id %}" class="btn btn-secondary-custom">
+                <i class="bi bi-arrow-left"></i> Назад к выбору группы
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

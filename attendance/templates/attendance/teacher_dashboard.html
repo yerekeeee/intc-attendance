@@ -1,0 +1,51 @@
+{% extends 'attendance/base.html' %}
+
+{% block title %}Панель преподавателя{% endblock %}
+
+{% block content %}
+<div class="card shadow-lg">
+    <div class="card-header bg-primary-custom text-white">
+        <h2><i class="bi bi-person-check-fill"></i> Панель преподавателя</h2>
+    </div>
+    <div class="card-body">
+
+        {% if curated_groups %}
+        <h5 class="card-title">Ваши группы</h5>
+        <p class="card-text">Выберите группу для перехода к журналу или отметке посещаемости.</p>
+        <div class="list-group">
+            {% for group in curated_groups %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">{{ group.name }}</h5>
+                    <small class="text-muted">{{ group.course.name }}</small>
+                </div>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'mark_attendance' group.id %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-check2-circle"></i> Отметить
+                    </a>
+                    <a href="{% url 'monthly_group_report' group.id %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-calendar-month"></i> Отчет
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <h5 class="card-title">Выберите курс</h5>
+        <p class="card-text">Для начала работы выберите курс, чтобы увидеть список групп.</p>
+        <div class="list-group">
+            {% for course in courses %}
+            <a href="{% url 'select_group' course.id %}" class="list-group-item list-group-item-action fs-5 d-flex justify-content-between align-items-center">
+                {{ course.name }}
+                <span class="badge bg-primary-custom rounded-pill">{{ course.groups.count }} групп(ы)</span>
+            </a>
+            {% empty %}
+            <div class="alert alert-warning">В систему еще не добавлены учебные курсы.</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

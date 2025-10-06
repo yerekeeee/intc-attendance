@@ -1,0 +1,37 @@
+{% extends 'attendance/base.html' %}
+
+{% block title %}Выбор группы{% endblock %}
+
+{% block content %}
+<div class="card shadow-lg">
+    <div class="card-header bg-primary-custom text-white">
+        <h2><i class="bi bi-people-fill"></i> {{ course.name }}: Выберите группу</h2>
+    </div>
+    <div class="card-body">
+        <div class="list-group">
+            {% for group in groups %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">{{ group.name }}</h5>
+                        <small class="text-muted"><i class="bi bi-person-video3"></i> Куратор: {{ group.curator.get_full_name|default:"Не назначен" }}</small>
+                    </div>
+
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'mark_attendance' group.id %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-check2-circle"></i> Отметить
+                        </a>
+                        <a href="{% url 'monthly_group_report' group.id %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-calendar-month"></i> Отчет
+                        </a>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted">В этом курсе пока нет групп.</p>
+            {% endfor %}
+        </div>
+        <a href="{% url 'teacher_dashboard' %}" class="btn btn-secondary-custom mt-4">
+            <i class="bi bi-arrow-left"></i> Назад к выбору курса
+        </a>
+    </div>
+</div>
+{% endblock %}

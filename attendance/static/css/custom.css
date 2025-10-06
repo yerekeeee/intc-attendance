@@ -1,0 +1,243 @@
+/*
+ * ===================================================
+ * Custom CSS for INTC Attendance Application
+ * ===================================================
+ */
+
+/* ---------------------------------------------------
+ * 1. :root - Цветовая палитра и переменные
+ * --------------------------------------------------- */
+:root {
+    --primary-color: #3498db;      /* Голубой */
+    --secondary-color: #95a5a6;    /* Серый */
+    --dark-color: #2c3e50;         /* Темно-синий */
+    --success-color: #2ecc71;      /* Зеленый */
+    --danger-color: #e74c3c;       /* Красный */
+    --warning-color: #f39c12;      /* Оранжевый */
+    --info-color: #1abc9c;         /* Бирюзовый */
+    --light-bg: #f4f7f6;           /* Светлый фон */
+    --border-radius-main: 12px;    /* Основной радиус скругления */
+}
+
+/* ---------------------------------------------------
+ * 2. Общие стили
+ * --------------------------------------------------- */
+body {
+    background-color: var(--light-bg);
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    color: #333;
+}
+
+/* ---------------------------------------------------
+ * 3. Навигационная панель
+ * --------------------------------------------------- */
+.bg-dark-custom {
+    background-color: var(--dark-color) !important;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+/* ---------------------------------------------------
+ * 4. Карточки и панели
+ * --------------------------------------------------- */
+.card {
+    border: none;
+    border-radius: var(--border-radius-main);
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    background-color: #ffffff;
+}
+
+.card-header {
+    border-top-left-radius: var(--border-radius-main);
+    border-top-right-radius: var(--border-radius-main);
+    font-weight: 500;
+    font-size: 1.25rem;
+    border-bottom: 0;
+}
+
+/* Карточка для страницы входа */
+.login-card {
+    border-top: 5px solid var(--primary-color);
+}
+
+/* Цвета для заголовков */
+.bg-primary-custom { background-color: var(--primary-color) !important; }
+.bg-info-custom { background-color: var(--info-color) !important; }
+.bg-warning-custom { background-color: var(--warning-color) !important; }
+.bg-danger-custom { background-color: var(--danger-color) !important; }
+.bg-success-custom { background-color: var(--success-color) !important; }
+
+/* ---------------------------------------------------
+ * 5. Стили для BI-панели
+ * --------------------------------------------------- */
+.card-kpi {
+    position: relative;
+    overflow: hidden;
+    border: none;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-kpi:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.15) !important;
+}
+
+.card-kpi .card-body {
+    position: relative;
+    z-index: 2;
+}
+
+.card-kpi .kpi-value {
+    font-size: 2.8rem;
+    font-weight: 700;
+}
+
+.card-kpi .kpi-label {
+    font-size: 1rem;
+    opacity: 0.9;
+}
+
+.card-kpi .kpi-icon-bg {
+    position: absolute;
+    right: -20px;
+    bottom: -20px;
+    font-size: 7rem;
+    opacity: 0.2;
+    z-index: 1;
+    transition: transform 0.3s ease;
+}
+
+.card-kpi:hover .kpi-icon-bg {
+    transform: scale(1.1);
+}
+
+/* ---------------------------------------------------
+ * 6. Кнопки
+ * --------------------------------------------------- */
+.btn {
+    border-radius: 50px;
+    font-weight: bold;
+    padding: 10px 25px;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-primary-custom {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+.btn-primary-custom:hover {
+    background-color: #2980b9;
+    border-color: #2980b9;
+}
+
+.btn-success-custom {
+    background-color: var(--success-color);
+    border-color: var(--success-color);
+    color: white;
+}
+.btn-success-custom:hover {
+    background-color: #27ae60;
+    border-color: #27ae60;
+}
+
+.btn-secondary-custom {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+    color: white;
+}
+.btn-secondary-custom:hover {
+    background-color: #7f8c8d;
+    border-color: #7f8c8d;
+}
+
+.btn-dark-custom {
+    background-color: var(--dark-color);
+    border-color: var(--dark-color);
+    color: white;
+}
+.btn-dark-custom:hover {
+    background-color: #34495e;
+    border-color: #34495e;
+}
+
+/* ---------------------------------------------------
+ * 7. Таблицы и списки
+ * --------------------------------------------------- */
+.table thead {
+    background-color: #34495e;
+    color: white;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #ecf0f1;
+}
+
+.list-group-item-action {
+    transition: background-color 0.2s ease, padding-left 0.2s ease;
+}
+.list-group-item-action:hover {
+    background-color: #e9ecef;
+    padding-left: 25px;
+}
+
+/* ---------------------------------------------------
+ * 8. Стили для Журнала
+ * --------------------------------------------------- */
+.journal-table {
+    min-width: 800px;
+}
+
+.journal-table th, .journal-table td {
+    vertical-align: middle;
+    padding: 0.5rem;
+    min-width: 40px;
+}
+
+.student-name-col {
+    min-width: 200px;
+    position: sticky;
+    left: 0;
+    background-color: #f8f9fa;
+    z-index: 2;
+}
+
+.status-cell {
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+/* Раскрашивание ячеек в зависимости от статуса */
+.status-п { background-color: rgba(46, 204, 113, 0.2); } /* present */
+.status-н { background-color: rgba(231, 76, 60, 0.2); }  /* absent */
+.status-б { background-color: rgba(243, 156, 18, 0.2); } /* sick */
+.status-у { background-color: rgba(52, 152, 219, 0.2); } /* excused */
+.status-о { background-color: rgba(149, 165, 166, 0.2); }/* late */
+
+/* Стили для бейджей в легенде */
+.status-badge {
+    font-size: 0.9em;
+    padding: 0.5em 0.8em;
+    color: #333;
+}
+.status-badge-present { background-color: var(--success-color); color: white; }
+.status-badge-absent { background-color: var(--danger-color); color: white; }
+.status-badge-sick { background-color: var(--warning-color); color: #333; }
+.status-badge-excused { background-color: var(--info-color); color: white; }
+.status-badge-late { background-color: var(--secondary-color); color: white; }
+
+.status-п { background-color: rgba(46, 204, 113, 0.2); } /* Присутствует */
+.status-н { background-color: rgba(231, 76, 60, 0.2); }  /* Отсутствует (было 'О') */
+.status-б { background-color: rgba(243, 156, 18, 0.2); } /* Болеет */
+.status-у { background-color: rgba(52, 152, 219, 0.2); } /* Уважительная */
+.status-о { background-color: rgba(149, 165, 166, 0.2); }/* Опоздал */
+
+/* Стили для бейджей в легенде */
+.status-badge { font-size: 0.9em; padding: 0.5em 0.8em; color: #333; }

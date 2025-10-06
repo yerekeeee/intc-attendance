@@ -1,0 +1,166 @@
+{% extends 'attendance/base.html' %}
+{% load attendance_extras %}
+
+{% block title %}Аналитика: {{ group.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-0"><i class="bi bi-bar-chart-steps"></i> Аналитика группы: {{ group.name }}</h1>
+        <p class="text-muted mb-0">Курс: {{ group.course.name }} | Куратор: {{ group.curator.get_full_name|default:"Не назначен" }}</p>
+    </div>
+    <div class="btn-group" role="group">
+        <a href="{% url 'admin_monthly_group_report' group.id %}" class="btn btn-info-custom">
+            <i class="bi bi-journal-text"></i> Месячный журнал
+        </a>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary-custom">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card card-kpi bg-primary-custom text-white shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-value">{{ total_students }}</div>
+                <div class="kpi-label">Студентов в группе</div>
+                <div class="kpi-icon-bg"><i class="bi bi-people-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card card-kpi bg-success-custom text-white shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-value">{{ all_time_percentage|floatformat:1 }}%</div>
+                <div class="kpi-label">Посещаемость (за все время)</div>
+                <div class="kpi-icon-bg"><i class="bi bi-pie-chart-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card card-kpi bg-danger-custom text-white shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-value">{{ total_absences }}</div>
+                <div class="kpi-label">Всего пропусков</div>
+                <div class="kpi-icon-bg"><i class="bi bi-person-x-fill"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow-lg h-100">
+            <div class="card-header bg-dark-custom text-white"><i class="bi bi-graph-up"></i> Динамика посещаемости (30 дней)</div>
+            <div class="card-body"><canvas id="trendChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-lg h-100">
+            <div class="card-header bg-dark-custom text-white"><i class="bi bi-pie-chart-fill"></i> Все статусы</div>
+            <div class="card-body d-flex justify-content-center align-items-center"><canvas id="statusPieChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-lg h-100">
+            <div class="card-header bg-warning-custom text-white"><i class="bi bi-person-dash-fill"></i> Топ прогульщиков</div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for student in top_absentees %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ student.get_full_name }}
+                        <span class="badge bg-danger rounded-pill">{{ student.absent_count }} пропусков</span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-center text-muted p-3">В этой группе нет студентов с пропусками.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7 mb-4">
+        <div class="card shadow-lg h-100">
+            <div class="card-header bg-info-custom text-white">
+                <i class="bi bi-list-check"></i> Статус группы на {{ today|date:"d F Y" }}
+            </div>
+            <div class="card-body p-0" style="max-height: 400px; overflow-y: auto;">
+                <ul class="list-group list-group-flush">
+                    {% for student in students_in_group %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ student.get_full_name }}
+                        {% with status_info=todays_attendance_map|get_item:student.id %}
+                            {% if status_info %}
+                                {% if status_info.0 == 'present' %}
+                                    <span class="badge bg-success">{{ status_info.1 }}</span>
+                                {% elif status_info.0 == 'absent' %}
+                                    <span class="badge bg-danger">{{ status_info.1 }}</span>
+                                {% elif status_info.0 == 'sick' %}
+                                    <span class="badge bg-warning text-dark">{{ status_info.1 }}</span>
+                                {% elif status_info.0 == 'excused' %}
+                                    <span class="badge bg-info text-dark">{{ status_info.1 }}</span>
+                                {% elif status_info.0 == 'late' %}
+                                    <span class="badge bg-secondary">{{ status_info.1 }}</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-light text-dark">Не отмечен</span>
+                            {% endif %}
+                        {% endwith %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ pie_chart_labels|json_script:"pie-labels" }}
+{{ pie_chart_data|json_script:"pie-data" }}
+{{ line_chart_labels|json_script:"line-labels" }}
+{{ line_chart_data|json_script:"line-data" }}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // 1. Круговая диаграмма
+    const pieCtx = document.getElementById('statusPieChart');
+    if (JSON.parse(document.getElementById('pie-data').textContent).length > 0) {
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: JSON.parse(document.getElementById('pie-labels').textContent),
+                datasets: [{
+                    data: JSON.parse(document.getElementById('pie-data').textContent),
+                    backgroundColor: ['rgba(46, 204, 113, 0.8)', 'rgba(231, 76, 60, 0.8)', 'rgba(149, 165, 166, 0.8)', 'rgba(52, 152, 219, 0.8)', 'rgba(243, 156, 18, 0.8)'],
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+        });
+    }
+
+    // 2. Линейный график
+    const lineCtx = document.getElementById('trendChart');
+    new Chart(lineCtx, {
+        type: 'line',
+        data: {
+            labels: JSON.parse(document.getElementById('line-labels').textContent),
+            datasets: [{
+                label: '% Посещаемости',
+                data: JSON.parse(document.getElementById('line-data').textContent),
+                borderColor: 'rgba(52, 152, 219, 1)',
+                backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                fill: true,
+                tension: 0.3,
+                pointBackgroundColor: 'rgba(52, 152, 219, 1)',
+                pointRadius: 4
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } }
+    });
+});
+</script>
+{% endblock %}

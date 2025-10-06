@@ -1,0 +1,41 @@
+{% extends 'attendance/base.html' %}
+
+{% block title %}Статистика за {{ semester }}-е полугодие{% endblock %}
+
+{% block content %}
+<div class="card shadow-lg">
+    <div class="card-header bg-dark-custom text-white">
+        <h2><i class="bi bi-calendar-range"></i> Статистика за {{ semester }}-е полугодие</h2>
+    </div>
+    <div class="card-body">
+        <p>Здесь будет отображаться детальная статистика по посещаемости за выбранное полугодие.</p>
+        
+        <canvas id="myChart"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('myChart');
+    new Chart(ctx, {
+        type: 'bar', // Тип графика
+        data: {
+            labels: ['Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь', 'Январь'], // Месяцы полугодия
+            datasets: [{
+                label: '% посещаемости',
+                data: [85, 90, 82, 88, 79], // Данные, которые нужно передать из view
+                backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                borderColor: 'rgba(52, 152, 219, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
